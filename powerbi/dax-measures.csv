@@ -1,0 +1,195 @@
+﻿Folder,Measure Name,Type,DAX Formula,Format,Notes
+00 Setup,DimDate,Calculated Table,"ADDCOLUMNS (
+    CALENDAR ( DATE ( 2025, 1, 1 ), DATE ( 2026, 12, 31 ) ),
+    ""Year"", YEAR ( [Date] ),
+    ""MonthNo"", MONTH ( [Date] ),
+    ""MonthName"", FORMAT ( [Date], ""mmm yyyy"" ),
+    ""YearMonth"", FORMAT ( [Date], ""yyyy-mm"" ),
+    ""Quarter"", ""Q"" & FORMAT ( [Date], ""Q"" ),
+    ""MonthStart"", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+    ""WeekNo"", WEEKNUM ( [Date], 2 )
+)",—,جدول تاريخ DAX — يتعمل من Modeling > New table
+01 Base,Net Sales,Measure,SUM ( FactSales[NetSales] ),"#,##0",مقياس أساسي للمبيعات والهامش والحجم
+01 Base,Gross Sales,Measure,SUM ( FactSales[GrossSales] ),"#,##0",مقياس أساسي للمبيعات والهامش والحجم
+01 Base,Discount Amount,Measure,SUM ( FactSales[DiscountAmount] ),"#,##0",مقياس أساسي للمبيعات والهامش والحجم
+01 Base,Discount %,Measure,"DIVIDE ( [Discount Amount], [Gross Sales] )",0.0%,مقياس أساسي للمبيعات والهامش والحجم
+01 Base,Volume Cases,Measure,SUM ( FactSales[QtyCases] ),"#,##0",مقياس أساسي للمبيعات والهامش والحجم
+01 Base,COGS,Measure,SUM ( FactSales[COGS] ),"#,##0",مقياس أساسي للمبيعات والهامش والحجم
+01 Base,Gross Margin,Measure,[Net Sales] - [COGS],"#,##0",مقياس أساسي للمبيعات والهامش والحجم
+01 Base,Margin %,Measure,"DIVIDE ( [Gross Margin], [Net Sales] )",0.0%,مقياس أساسي للمبيعات والهامش والحجم
+01 Base,Avg Net Price per Case,Measure,"DIVIDE ( [Net Sales], [Volume Cases] )","#,##0",مقياس أساسي للمبيعات والهامش والحجم
+01 Base,Returns Value,Measure,SUM ( FactSales[ReturnsValue] ),"#,##0",مقياس أساسي للمبيعات والهامش والحجم
+01 Base,Returns %,Measure,"DIVIDE ( [Returns Value], [Gross Sales] )",0.0%,مقياس أساسي للمبيعات والهامش والحجم
+02 Target & Time,Target Net Sales,Measure,"IF ( ISFILTERED ( DimOutlet[Channel] ), BLANK (),
+     SUM ( Targets[TargetNetSales] ) )","#,##0",مقارنة بالتارجت والسنة اللي فاتت والتراكمي
+02 Target & Time,Target Volume Cases,Measure,"IF ( ISFILTERED ( DimOutlet[Channel] ), BLANK (),
+     SUM ( Targets[TargetVolumeCases] ) )","#,##0",مقارنة بالتارجت والسنة اللي فاتت والتراكمي
+02 Target & Time,Attainment %,Measure,"DIVIDE ( [Net Sales], [Target Net Sales] )",0.0%,مقارنة بالتارجت والسنة اللي فاتت والتراكمي
+02 Target & Time,Gap to Target,Measure,[Net Sales] - [Target Net Sales],"#,##0",مقارنة بالتارجت والسنة اللي فاتت والتراكمي
+02 Target & Time,vs Target %,Measure,"DIVIDE ( [Net Sales] - [Target Net Sales], [Target Net Sales] )",0.0%,مقارنة بالتارجت والسنة اللي فاتت والتراكمي
+02 Target & Time,Volume Attainment %,Measure,"DIVIDE ( [Volume Cases], [Target Volume Cases] )",0.0%,مقارنة بالتارجت والسنة اللي فاتت والتراكمي
+02 Target & Time,Net Sales LY,Measure,"CALCULATE ( [Net Sales], REMOVEFILTERS ( DimDate ),
+    SAMEPERIODLASTYEAR ( DimDate[Date] ) )","#,##0",مقارنة بالتارجت والسنة اللي فاتت والتراكمي
+02 Target & Time,Volume Cases LY,Measure,"CALCULATE ( [Volume Cases], REMOVEFILTERS ( DimDate ),
+    SAMEPERIODLASTYEAR ( DimDate[Date] ) )","#,##0",مقارنة بالتارجت والسنة اللي فاتت والتراكمي
+02 Target & Time,Margin % LY,Measure,"CALCULATE ( [Margin %], REMOVEFILTERS ( DimDate ),
+    SAMEPERIODLASTYEAR ( DimDate[Date] ) )",0.0%,مقارنة بالتارجت والسنة اللي فاتت والتراكمي
+02 Target & Time,vs LY %,Measure,"DIVIDE ( [Net Sales] - [Net Sales LY], [Net Sales LY] )",0.0%,مقارنة بالتارجت والسنة اللي فاتت والتراكمي
+02 Target & Time,Volume vs LY %,Measure,"DIVIDE ( [Volume Cases] - [Volume Cases LY], [Volume Cases LY] )",0.0%,مقارنة بالتارجت والسنة اللي فاتت والتراكمي
+02 Target & Time,Margin pp vs LY,Measure,[Margin %] - [Margin % LY],+0.0%;-0.0% (pp),مقارنة بالتارجت والسنة اللي فاتت والتراكمي
+02 Target & Time,Net Sales YTD,Measure,"CALCULATE ( [Net Sales], REMOVEFILTERS ( DimDate ),
+    DATESYTD ( DimDate[Date] ) )","#,##0",مقارنة بالتارجت والسنة اللي فاتت والتراكمي
+02 Target & Time,Net Sales Rolling 3M,Measure,"CALCULATE ( [Net Sales], REMOVEFILTERS ( DimDate ),
+    DATESINPERIOD ( DimDate[Date], MAX ( DimDate[Date] ), -3, MONTH ) )","#,##0",مقارنة بالتارجت والسنة اللي فاتت والتراكمي
+03 Price-Volume-Mix,Sales Change vs LY,Measure,[Net Sales] - [Net Sales LY],"#,##0",تفكيك فرق المبيعات لسعر وحجم ومزيج
+03 Price-Volume-Mix,Price Effect,Measure,"SUMX (
+    VALUES ( DimProduct[SKUKey] ),
+    VAR SalesCY = [Net Sales]
+    VAR VolCY = [Volume Cases]
+    VAR SalesLY =
+        CALCULATE ( [Net Sales], REMOVEFILTERS ( DimDate ),
+            SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+    VAR VolLY =
+        CALCULATE ( [Volume Cases], REMOVEFILTERS ( DimDate ),
+            SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+    RETURN
+        IF ( VolCY = 0 || VolLY = 0, 0,
+             ( DIVIDE ( SalesCY, VolCY ) - DIVIDE ( SalesLY, VolLY ) ) * VolCY )
+)","#,##0",تفكيك فرق المبيعات لسعر وحجم ومزيج
+03 Price-Volume-Mix,Volume Effect,Measure,"( [Volume Cases] - [Volume Cases LY] )
+    * DIVIDE ( [Net Sales LY], [Volume Cases LY] )","#,##0",تفكيك فرق المبيعات لسعر وحجم ومزيج
+03 Price-Volume-Mix,Mix Effect,Measure,[Sales Change vs LY] - [Price Effect] - [Volume Effect],"#,##0",تفكيك فرق المبيعات لسعر وحجم ومزيج
+04 Distribution,Universe Outlets,Measure,"CALCULATE ( COUNTROWS ( DimOutlet ), DimOutlet[IsUniverse] = 1 )","#,##0",توزيع عددي وموزون ومنافذ نشطة ونفاد رف
+04 Distribution,Stocked Outlets,Measure,"VAR LatestMonth = MAX ( FactDistribution[MonthStart] )
+RETURN
+    CALCULATE ( DISTINCTCOUNT ( FactDistribution[OutletKey] ),
+        FactDistribution[IsStocked] = 1,
+        FactDistribution[MonthStart] = LatestMonth )","#,##0",توزيع عددي وموزون ومنافذ نشطة ونفاد رف
+04 Distribution,Numeric Distribution %,Measure,"DIVIDE ( [Stocked Outlets], [Universe Outlets] )",0.0%,توزيع عددي وموزون ومنافذ نشطة ونفاد رف
+04 Distribution,Universe Weight,Measure,"CALCULATE ( SUM ( DimOutlet[SalesWeight] ), DimOutlet[IsUniverse] = 1 )","#,##0",توزيع عددي وموزون ومنافذ نشطة ونفاد رف
+04 Distribution,Stocked Outlet Weight,Measure,"VAR LatestMonth = MAX ( FactDistribution[MonthStart] )
+RETURN
+    CALCULATE (
+        SUMX ( VALUES ( FactDistribution[OutletKey] ),
+            LOOKUPVALUE ( DimOutlet[SalesWeight],
+                DimOutlet[OutletKey], FactDistribution[OutletKey] ) ),
+        FactDistribution[IsStocked] = 1,
+        FactDistribution[MonthStart] = LatestMonth )","#,##0",توزيع عددي وموزون ومنافذ نشطة ونفاد رف
+04 Distribution,Weighted Distribution %,Measure,"DIVIDE ( [Stocked Outlet Weight], [Universe Weight] )",0.0%,توزيع عددي وموزون ومنافذ نشطة ونفاد رف
+04 Distribution,Active Outlets,Measure,DISTINCTCOUNT ( FactSales[OutletKey] ),"#,##0",توزيع عددي وموزون ومنافذ نشطة ونفاد رف
+04 Distribution,Active Outlet %,Measure,"DIVIDE ( [Active Outlets], [Universe Outlets] )",0.0%,توزيع عددي وموزون ومنافذ نشطة ونفاد رف
+04 Distribution,Out-of-Stock Outlets,Measure,"VAR LatestMonth = MAX ( FactDistribution[MonthStart] )
+RETURN
+    CALCULATE ( DISTINCTCOUNT ( FactDistribution[OutletKey] ),
+        FactDistribution[IsStocked] = 1,
+        FactDistribution[IsOutOfStock] = 1,
+        FactDistribution[MonthStart] = LatestMonth )","#,##0",توزيع عددي وموزون ومنافذ نشطة ونفاد رف
+04 Distribution,Out-of-Stock %,Measure,"DIVIDE ( [Out-of-Stock Outlets], [Stocked Outlets] )",0.0%,توزيع عددي وموزون ومنافذ نشطة ونفاد رف
+04 Distribution,Weighted Distribution % (Avg Category),Measure,"AVERAGEX ( VALUES ( DimCategory[CategoryKey] ), [Weighted Distribution %] )",0.0%,تصحيح كارت التوزيع: متوسط الفئات عشان الكارت ما يطلعش 100% من غير فلتر فئة
+04 Distribution,Numeric Distribution % (Avg Category),Measure,"AVERAGEX ( VALUES ( DimCategory[CategoryKey] ), [Numeric Distribution %] )",0.0%,تصحيح كارت التوزيع: متوسط الفئات عشان الكارت ما يطلعش 100% من غير فلتر فئة
+04 Distribution,Out-of-Stock % (Avg Category),Measure,"AVERAGEX ( VALUES ( DimCategory[CategoryKey] ), [Out-of-Stock %] )",0.0%,تصحيح كارت التوزيع: متوسط الفئات عشان الكارت ما يطلعش 100% من غير فلتر فئة
+05 Promotion,Promo Net Sales,Measure,"CALCULATE ( [Net Sales], FactSales[IsPromo] = TRUE () )","#,##0",أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,Non-Promo Net Sales,Measure,"CALCULATE ( [Net Sales], FactSales[IsPromo] = FALSE () )","#,##0",أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,% Sales on Promo,Measure,"DIVIDE ( [Promo Net Sales], [Net Sales] )",0.0%,أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,Promo Volume Cases,Measure,"CALCULATE ( [Volume Cases], FactSales[IsPromo] = TRUE () )","#,##0",أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,Non-Promo Volume Cases,Measure,"CALCULATE ( [Volume Cases], FactSales[IsPromo] = FALSE () )","#,##0",أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,Promo Margin %,Measure,"CALCULATE ( [Margin %], FactSales[IsPromo] = TRUE () )",0.0%,أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,Non-Promo Margin %,Measure,"CALCULATE ( [Margin %], FactSales[IsPromo] = FALSE () )",0.0%,أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,Margin Dilution pp,Measure,[Promo Margin %] - [Non-Promo Margin %],+0.0%;-0.0% (pp),أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,Promo Discount %,Measure,"CALCULATE ( [Discount %], FactSales[IsPromo] = TRUE () )",0.0%,أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,Promo Spend (Discount),Measure,"CALCULATE ( [Discount Amount], FactSales[IsPromo] = TRUE () )","#,##0",أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,Promo Active Days,Measure,"CALCULATE ( DISTINCTCOUNT ( FactSales[Date] ), FactSales[IsPromo] = TRUE () )","#,##0",أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,Non-Promo Active Days,Measure,"CALCULATE ( DISTINCTCOUNT ( FactSales[Date] ), FactSales[IsPromo] = FALSE () )","#,##0",أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,Promo Uplift % (est.),Measure,"VAR PromoDaily = DIVIDE ( [Promo Volume Cases], [Promo Active Days] )
+VAR BaseDaily = DIVIDE ( [Non-Promo Volume Cases], [Non-Promo Active Days] )
+RETURN DIVIDE ( PromoDaily - BaseDaily, BaseDaily )",0.0%,أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,Incremental Volume (est.),Measure,"VAR BaseDaily = DIVIDE ( [Non-Promo Volume Cases], [Non-Promo Active Days] )
+RETURN [Promo Volume Cases] - BaseDaily * [Promo Active Days]","#,##0",أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,Incremental Margin (est.),Measure,"VAR PromoMarginPerCase =
+    DIVIDE ( CALCULATE ( [Gross Margin], FactSales[IsPromo] = TRUE () ),
+             [Promo Volume Cases] )
+RETURN [Incremental Volume (est.)] * PromoMarginPerCase","#,##0",أداء البروموشن والـ uplift والـ ROI التقديري
+05 Promotion,Promo ROI (est.),Measure,"DIVIDE ( [Incremental Margin (est.)] - [Promo Spend (Discount)],
+         [Promo Spend (Discount)] )","#,##0",أداء البروموشن والـ uplift والـ ROI التقديري
+06 Inventory,Stock Cases,Measure,"VAR LatestSnapshot = MAX ( FactInventory[SnapshotDate] )
+RETURN
+    CALCULATE ( SUM ( FactInventory[StockCases] ),
+        FactInventory[SnapshotDate] = LatestSnapshot )","#,##0",مخزون وأيام تغطية وأصناف بطيئة ومخاطر انتهاء
+06 Inventory,Stock Value,Measure,"VAR LatestSnapshot = MAX ( FactInventory[SnapshotDate] )
+RETURN
+    CALCULATE (
+        SUMX ( FactInventory,
+            FactInventory[StockCases] * RELATED ( DimProduct[UnitCost] ) ),
+        FactInventory[SnapshotDate] = LatestSnapshot )","#,##0",مخزون وأيام تغطية وأصناف بطيئة ومخاطر انتهاء
+06 Inventory,Avg Daily Volume (L90D),Measure,"VAR EndDate = MAX ( DimDate[Date] )
+RETURN
+    DIVIDE (
+        CALCULATE ( [Volume Cases], REMOVEFILTERS ( DimDate ),
+            DATESBETWEEN ( DimDate[Date], EndDate - 89, EndDate ) ),
+        90 )","#,##0",مخزون وأيام تغطية وأصناف بطيئة ومخاطر انتهاء
+06 Inventory,Days of Cover,Measure,"DIVIDE ( [Stock Cases], [Avg Daily Volume (L90D)] )","#,##0",مخزون وأيام تغطية وأصناف بطيئة ومخاطر انتهاء
+06 Inventory,Near Expiry Cases,Measure,"VAR LatestSnapshot = MAX ( FactInventory[SnapshotDate] )
+RETURN
+    CALCULATE ( SUM ( FactInventory[StockCases] ),
+        FactInventory[SnapshotDate] = LatestSnapshot,
+        FactInventory[ExpiryDate] >= LatestSnapshot,
+        FactInventory[ExpiryDate] <= LatestSnapshot + 60 )","#,##0",مخزون وأيام تغطية وأصناف بطيئة ومخاطر انتهاء
+06 Inventory,Expiry Risk %,Measure,"DIVIDE ( [Near Expiry Cases], [Stock Cases] )",0.0%,مخزون وأيام تغطية وأصناف بطيئة ومخاطر انتهاء
+06 Inventory,SKUs with Stock,Measure,"COUNTROWS ( FILTER ( VALUES ( DimProduct[SKUKey] ), [Stock Cases] > 0 ) )","#,##0",مخزون وأيام تغطية وأصناف بطيئة ومخاطر انتهاء
+06 Inventory,Slow Mover SKUs,Measure,"COUNTROWS (
+    FILTER ( VALUES ( DimProduct[SKUKey] ),
+        VAR Stock = [Stock Cases]
+        VAR Cover = [Days of Cover]
+        RETURN Stock > 0 && ( ISBLANK ( Cover ) || Cover > 90 ) ) )","#,##0",مخزون وأيام تغطية وأصناف بطيئة ومخاطر انتهاء
+06 Inventory,Slow Mover %,Measure,"DIVIDE ( [Slow Mover SKUs], [SKUs with Stock] )",0.0%,مخزون وأيام تغطية وأصناف بطيئة ومخاطر انتهاء
+07 Ranking,Sales Share %,Measure,"DIVIDE ( [Net Sales],
+    CALCULATE ( [Net Sales], ALL ( DimProduct ), ALL ( DimCategory ) ) )",0.0%,حصص وترتيب أصناف وPareto وABC
+07 Ranking,Share of Total Sales %,Measure,"DIVIDE ( [Net Sales],
+    CALCULATE ( [Net Sales], ALL ( DimRegion ), ALL ( DimOutlet ),
+        ALL ( DimProduct ), ALL ( DimCategory ) ) )",0.0%,حصص وترتيب أصناف وPareto وABC
+07 Ranking,SKU Rank,Measure,"RANKX ( ALL ( DimProduct ), [Net Sales], , DESC, DENSE )","#,##0",حصص وترتيب أصناف وPareto وABC
+07 Ranking,Cumulative Sales % (Pareto),Measure,"VAR CurrentSales = [Net Sales]
+VAR AllSKUs =
+    ADDCOLUMNS ( ALL ( DimProduct ), ""@Sales"", [Net Sales] )
+RETURN
+    DIVIDE (
+        SUMX ( FILTER ( AllSKUs, [@Sales] >= CurrentSales ), [@Sales] ),
+        SUMX ( AllSKUs, [@Sales] ) )",0.0%,حصص وترتيب أصناف وPareto وABC
+07 Ranking,ABC Class,Measure,"VAR Cum = [Cumulative Sales % (Pareto)]
+RETURN
+    IF ( ISBLANK ( Cum ), BLANK (),
+        IF ( Cum <= 0.80, ""A"", IF ( Cum <= 0.95, ""B"", ""C"" ) ) )",Text,حصص وترتيب أصناف وPareto وABC
+08 Alerts,Attainment Status,Measure,"VAR a = [Attainment %]
+RETURN
+    IF ( ISBLANK ( a ), BLANK (),
+        IF ( a >= 1, ""● على الهدف"",
+            IF ( a >= 0.95, ""● قريب — متابعة"", ""● خطر — تدخل"" ) ) )",Text,حالات وألوان للتنسيق الشرطي
+08 Alerts,Attainment Color,Measure,"VAR a = [Attainment %]
+RETURN
+    IF ( ISBLANK ( a ), ""#5C726B"",
+        IF ( a >= 1, ""#0E7C66"",
+            IF ( a >= 0.95, ""#D97706"", ""#C2410C"" ) ) )",Text,حالات وألوان للتنسيق الشرطي
+08 Alerts,vs LY Color,Measure,"IF ( ISBLANK ( [vs LY %] ), ""#5C726B"",
+    IF ( [vs LY %] >= 0, ""#0E7C66"", ""#C2410C"" ) )",Text,حالات وألوان للتنسيق الشرطي
+08 Alerts,OOS Status,Measure,"VAR o = [Out-of-Stock %]
+RETURN
+    IF ( ISBLANK ( o ), BLANK (),
+        IF ( o <= 0.05, ""● سليم"",
+            IF ( o <= 0.10, ""● متابعة"", ""● نفاد مرتفع"" ) ) )",Text,حالات وألوان للتنسيق الشرطي
+08 Alerts,Days of Cover Status,Measure,"VAR d = [Days of Cover]
+RETURN
+    IF ( ISBLANK ( d ), BLANK (),
+        IF ( d < 14, ""● خطر نفاد"",
+            IF ( d <= 60, ""● سليم"", ""● مخزون زائد"" ) ) )",Text,حالات وألوان للتنسيق الشرطي
+09 Visual Helpers,PVM Step Value,Measure,"SWITCH ( SELECTEDVALUE ( PVM_Steps[Step] ),
+    ""LY"", [Net Sales LY],
+    ""Volume"", [Volume Effect],
+    ""Price"", [Price Effect],
+    ""Mix"", [Mix Effect],
+    ""Current"", [Net Sales] )","#,##0",مساعد لبناء visual الـ waterfall
+10 Advanced (Optional),vs LY % (Calculation Group Item),Calculation Item,"DIVIDE (
+    SELECTEDMEASURE ()
+        - CALCULATE ( SELECTEDMEASURE (), REMOVEFILTERS ( DimDate ),
+            SAMEPERIODLASTYEAR ( DimDate[Date] ) ),
+    CALCULATE ( SELECTEDMEASURE (), REMOVEFILTERS ( DimDate ),
+        SAMEPERIODLASTYEAR ( DimDate[Date] ) ) )",—,Calculation group اختياري متقدم

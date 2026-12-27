@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420">
+<rect width="1200" height="420" fill="#F4F7F6"/>
+<rect x="40" y="40" width="1120" height="340" rx="24" fill="#FFFFFF"/>
+<text x="80" y="100" font-family="Segoe UI, Arial" font-size="34" font-weight="700" fill="#0B3B34">FMCG Sales &amp; Distribution Dashboard</text>
+<text x="80" y="140" font-family="Segoe UI, Arial" font-size="20" fill="#5C726B">Target attainment · Price/Volume/Mix · Distribution · Promo ROI · Inventory health</text>
+<g font-family="Segoe UI, Arial">
+<rect x="80" y="180" width="240" height="130" rx="16" fill="#E6F2EE"/>
+<text x="105" y="225" font-size="18" fill="#5C726B">Net Sales (Dec 2026)</text>
+<text x="105" y="270" font-size="34" font-weight="700" fill="#0E7C66">EGP 91.2M</text>
+<rect x="350" y="180" width="240" height="130" rx="16" fill="#E6F2EE"/>
+<text x="375" y="225" font-size="18" fill="#5C726B">Attainment</text>
+<text x="375" y="270" font-size="34" font-weight="700" fill="#0E7C66">94.4%</text>
+<rect x="620" y="180" width="240" height="130" rx="16" fill="#FBF0DD"/>
+<text x="645" y="225" font-size="18" fill="#5C726B">Gross Margin</text>
+<text x="645" y="270" font-size="34" font-weight="700" fill="#D97706">27.9%</text>
+<rect x="890" y="180" width="230" height="130" rx="16" fill="#E6F2EE"/>
+<text x="915" y="225" font-size="18" fill="#5C726B">Weighted Distribution</text>
+<text x="915" y="270" font-size="34" font-weight="700" fill="#0E7C66">79.8%</text>
+</g>
+<text x="80" y="355" font-family="Segoe UI, Arial" font-size="16" fill="#5C726B">Synthetic data case study · Python + Power BI + DAX</text>
+</svg>

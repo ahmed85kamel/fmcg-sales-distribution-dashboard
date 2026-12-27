@@ -1,0 +1,23 @@
+{
+  "name": "FMCG Teal Amber",
+  "dataColors": ["#0E7C66","#D97706","#2A9D8F","#E9C46A",
+                 "#457B9D","#C2410C","#7FB3A8","#8D6E63"],
+  "background": "#F4F7F6",
+  "foreground": "#1A2B27",
+  "tableAccent": "#0E7C66",
+  "textClasses": {
+    "title":  { "fontFace": "Segoe UI Semibold", "fontSize": 14,
+                "color": "#0B3B34" },
+    "label":  { "fontFace": "Segoe UI", "fontSize": 10,
+                "color": "#5C726B" },
+    "callout": { "fontFace": "Segoe UI Semibold", "fontSize": 28,
+                 "color": "#0B3B34" }
+  },
+  "visualStyles": {
+    "*": { "*": {
+      "border": [{ "show": true, "color": { "solid": { "color": "#DCE8E3" } },
+                   "radius": 12 }],
+      "dropShadow": [{ "show": true }]
+    } }
+  }
+}
